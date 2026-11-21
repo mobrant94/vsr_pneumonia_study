@@ -1,5 +1,6 @@
 # Interrupted time series: January-August 2026 vs. expected from the 2022-2025 trend and seasonality
-# Negative binomial regression with log(infants) as offset and Newey-West 95% CI (12-month lag)
+# Negative binomial regression with log(infants) as offset and Newey-West 95% CI (12-month lag);
+# for SIH-SUS outcomes, infants without private health plan coverage
 # Primary model: piecewise linear (spline) trend with knots at January 2023 and January 2025
 # Outputs (output/tables): its_results.csv, its_monthly_expected.csv, its_diagnostics.csv
 
@@ -37,6 +38,7 @@ for (m in names(models)) for (age in c("lt6", "lt3", "3to5")) for (out in outcom
   if (!var %in% names(br)) next
   d <- br[age_group == age & month >= as.Date(models[[m]]$start)]
   d[, y := round(get(var))]
+  if (out %in% c("bronchiolitis", "pneumonia")) d[, infants := infants_sus]   # SIH-SUS: infants without private health plan
 
   f <- update(models[[m]]$f, . ~ . + offset(log(infants)))
   fit <- tryCatch(suppressWarnings(glm.nb(f, data = d, control = glm.control(maxit = 100))), error = function(e) NULL)

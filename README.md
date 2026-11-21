@@ -11,6 +11,7 @@ All sources are public. Monthly counts are aggregated for Brazil; no record link
 | SIVEP-Gripe (OpenDataSUS) | Hospitalized SARI, RSV confirmation, ICU admission, invasive mechanical ventilation, death, breastfeeding | `01_sivep_gripe.R` |
 | SIH-RD (DATASUS, via [microdatasus](https://github.com/rfsaldanha/microdatasus)) | Admissions for pneumonia (ICD-10 J12–J18) and acute bronchiolitis (J21) | `02_sih.R` |
 | SINASC and SIM (DATASUS) | Live births and infant deaths by state and month (`data/`) | `03_monthly_series.R` |
+| ANS (TabNet) | Health plan coverage of infants <1 year by state, December 2021–2025 and September 2026 (`data/ans_coverage_lt1_uf.csv`); used to obtain infants without private health plan, the denominator of SIH-SUS outcomes | `03_monthly_series.R` |
 
 `data/brazil_monthly_series.csv` contains the monthly series used in the models (infants <3 months, <6 months, and 3 to <6 months), so scripts 04 and 06 can be run without downloading the microdata.
 

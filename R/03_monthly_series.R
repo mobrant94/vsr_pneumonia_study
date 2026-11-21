@@ -25,8 +25,19 @@ for (n in c(3, 6)) {
   pop[, paste0("lt", n) := x]
 }
 stopifnot(!anyNA(pop))
-pop <- melt(pop[, .(lt3 = sum(lt3), lt6 = sum(lt6)), by = month], id.vars = "month",
-            variable.name = "age_group", value.name = "infants")
+
+# infants without private health plan coverage (denominator of SIH-SUS outcomes)
+# ANS coverage of infants <1 year by state (December of each year and September 2026), linearly interpolated by month
+ans <- fread("data/ans_coverage_lt1_uf.csv")
+ans[, month := as.Date(month)]
+for (u in ufs) pop[uf == u, coverage := approx(ans[uf == u, month], ans[uf == u, coverage_lt1], xout = month, rule = 2)$y]
+pop[, `:=`(lt3_sus = lt3 * (1 - coverage / 100), lt6_sus = lt6 * (1 - coverage / 100))]
+
+pop <- merge(melt(pop[, .(lt3 = sum(lt3), lt6 = sum(lt6)), by = month], id.vars = "month",
+                  variable.name = "age_group", value.name = "infants"),
+             melt(pop[, .(lt3 = sum(lt3_sus), lt6 = sum(lt6_sus)), by = month], id.vars = "month",
+                  variable.name = "age_group", value.name = "infants_sus"),
+             by = c("month", "age_group"))
 
 # outcomes by month and age group (age groups are cumulative)
 sih <- readRDS("data/processed/sih_cases.rds")
