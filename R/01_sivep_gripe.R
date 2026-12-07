@@ -4,7 +4,7 @@
 setwd("~/vsr_pneumonia_study")
 source("R/00_setup.R")
 
-raw_dir <- "data/raw"   # folder with the INFLUD files (files already downloaded are not downloaded again)
+raw_dir <- sivep_dir   # folder with the INFLUD files (files already downloaded are not downloaded again)
 
 # files used in the study (one per year; the date in the name is the extraction date)
 files <- c(`2022` = "INFLUD22-23-03-2026.csv", `2023` = "INFLUD23-23-03-2026.csv",

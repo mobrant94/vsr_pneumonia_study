@@ -10,27 +10,32 @@ vars <- c("N_AIH", "IDENT", "MUNIC_RES", "DT_INTER", "NASC", "DIAG_PRINC", "COD_
 
 dir.create("data/raw/sih", showWarnings = FALSE)
 
-# if the case file already exists, only processing months after the last one already included are downloaded
-first_processing <- start_date
+# if the case file already exists, only the processing months after the last one already included for each state are downloaded
+old <- NULL
+first_processing <- setNames(rep(start_date, length(ufs)), ufs)
 if (file.exists("data/processed/sih_cases.rds")) {
   old <- readRDS("data/processed/sih_cases.rds")
-  first_processing <- max(old$processing) %m+% months(1)
-} else old <- NULL
+  done <- fread("data/processed/sih_last_processing.csv")
+  first_processing[done$uf_file] <- as.Date(done$last_processing) %m+% months(1)
+}
 
 new_files <- c()
-for (uf in ufs) for (m in seq(first_processing, last_processing, by = "month")) {
-  m <- as.Date(m, origin = "1970-01-01")
-  f <- sprintf("data/raw/sih/RD%s%s.rds", uf, format(m, "%y%m"))
-  if (!file.exists(f)) {
-    d <- try(fetch_datasus(year_start = year(m), month_start = month(m), year_end = year(m), month_end = month(m),
-                           uf = uf, information_system = "SIH-RD", vars = vars), silent = TRUE)
-    if (inherits(d, "try-error") || is.null(d) || nrow(d) == 0) {
-      message("not available: ", uf, " ", format(m, "%m/%Y"))
-      next
+for (uf in ufs) {
+  if (first_processing[[uf]] > last_processing) next
+  for (m in seq(first_processing[[uf]], last_processing, by = "month")) {
+    m <- as.Date(m, origin = "1970-01-01")
+    f <- sprintf("data/raw/sih/RD%s%s.rds", uf, format(m, "%y%m"))
+    if (!file.exists(f)) {
+      d <- try(fetch_datasus(year_start = year(m), month_start = month(m), year_end = year(m), month_end = month(m),
+                             uf = uf, information_system = "SIH-RD", vars = vars), silent = TRUE)
+      if (inherits(d, "try-error") || is.null(d) || nrow(d) == 0) {
+        message("not available: ", uf, " ", format(m, "%m/%Y"))
+        next
+      }
+      saveRDS(d, f)
     }
-    saveRDS(d, f)
+    new_files <- c(new_files, f)
   }
-  new_files <- c(new_files, f)
 }
 
 sih <- list()
@@ -58,7 +63,11 @@ for (f in new_files) {
   sih[[f]] <- a[, .(N_AIH, uf, month, diagnosis, lt3, lt6, processing, uf_file)]
 }
 sih <- rbind(old, rbindlist(sih))
-processed <- sih[, .(last_processing = max(processing)), by = uf_file]
+# last processing month available for each state (from the names of the downloaded files)
+processed <- data.table(uf_file = substr(basename(new_files), 3, 4),
+                        last_processing = as.Date(paste0("20", substr(basename(new_files), 5, 6), "-", substr(basename(new_files), 7, 8), "-01")))
+if (!is.null(old)) processed <- rbind(processed, done[, .(uf_file, last_processing = as.Date(last_processing))])
+processed <- processed[, .(last_processing = max(last_processing)), by = uf_file]
 
 # the same AIH can be submitted in more than one processing month: keep the first
 setorder(sih, N_AIH, processing)

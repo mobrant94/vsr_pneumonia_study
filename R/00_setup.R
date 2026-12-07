@@ -6,6 +6,7 @@ library(lubridate, warn.conflicts = FALSE)
 start_date   <- as.Date("2022-01-01")   # first month of the series
 vaccine_date <- as.Date("2026-01-01")   # first month after the introduction of maternal RSV vaccination
 end_date     <- as.Date("2026-09-01")   # last month analyzed (January-September 2026)
+sivep_dir    <- "data/raw"                # folder with the INFLUD files of SIVEP-Gripe
 sivep_2026   <- "INFLUD26-DD-MM-2026.csv" # 2026 SIVEP-Gripe file: replace with the name of the file downloaded from OpenDataSUS
 last_processing <- as.Date("2026-11-01") # last SIH processing month to download (months not yet released are skipped)
 nw_lag       <- 12                      # lag (months) of the Newey-West variance
