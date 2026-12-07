@@ -19,7 +19,7 @@ if (file.exists("data/processed/sih_cases.rds")) {
   first_processing[done$uf_file] <- as.Date(done$last_processing) %m+% months(1)
 }
 
-new_files <- c()
+new_files <- character()
 for (uf in ufs) {
   if (first_processing[[uf]] > last_processing) next
   for (m in seq(first_processing[[uf]], last_processing, by = "month")) {
@@ -64,6 +64,7 @@ for (f in new_files) {
 }
 sih <- rbind(old, rbindlist(sih))
 # last processing month available for each state (from the names of the downloaded files)
+new_files <- as.character(new_files)
 processed <- data.table(uf_file = substr(basename(new_files), 3, 4),
                         last_processing = as.Date(paste0("20", substr(basename(new_files), 5, 6), "-", substr(basename(new_files), 7, 8), "-01")))
 if (!is.null(old)) processed <- rbind(processed, done[, .(uf_file, last_processing = as.Date(last_processing))])
