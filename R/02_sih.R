@@ -6,29 +6,38 @@ setwd("~/vsr_pneumonia_study")
 source("R/00_setup.R")
 library(microdatasus)
 
-last_processing <- as.Date("2026-09-01")   # last processing month available at the time of the analysis
 vars <- c("N_AIH", "IDENT", "MUNIC_RES", "DT_INTER", "NASC", "DIAG_PRINC", "COD_IDADE", "IDADE", "ANO_CMPT", "MES_CMPT")
 
 dir.create("data/raw/sih", showWarnings = FALSE)
-for (uf in ufs) for (m in seq(start_date, last_processing, by = "month")) {
+
+# if the case file already exists, only processing months after the last one already included are downloaded
+first_processing <- start_date
+if (file.exists("data/processed/sih_cases.rds")) {
+  old <- readRDS("data/processed/sih_cases.rds")
+  first_processing <- max(old$processing) %m+% months(1)
+} else old <- NULL
+
+new_files <- c()
+for (uf in ufs) for (m in seq(first_processing, last_processing, by = "month")) {
   m <- as.Date(m, origin = "1970-01-01")
   f <- sprintf("data/raw/sih/RD%s%s.rds", uf, format(m, "%y%m"))
-  if (file.exists(f)) next
-  d <- try(fetch_datasus(year_start = year(m), month_start = month(m), year_end = year(m), month_end = month(m),
-                         uf = uf, information_system = "SIH-RD", vars = vars), silent = TRUE)
-  if (inherits(d, "try-error") || is.null(d) || nrow(d) == 0) {
-    message("not available: ", uf, " ", format(m, "%m/%Y"))
-    next
+  if (!file.exists(f)) {
+    d <- try(fetch_datasus(year_start = year(m), month_start = month(m), year_end = year(m), month_end = month(m),
+                           uf = uf, information_system = "SIH-RD", vars = vars), silent = TRUE)
+    if (inherits(d, "try-error") || is.null(d) || nrow(d) == 0) {
+      message("not available: ", uf, " ", format(m, "%m/%Y"))
+      next
+    }
+    saveRDS(d, f)
   }
-  saveRDS(d, f)
+  new_files <- c(new_files, f)
 }
 
-sih <- list(); processed <- list()
-for (f in list.files("data/raw/sih", full.names = TRUE)) {
+sih <- list()
+for (f in new_files) {
   a <- as.data.table(readRDS(f))
   uf_file <- substr(basename(f), 3, 4)
   a[, processing := as.Date(sprintf("%s-%02d-01", ANO_CMPT, as.integer(MES_CMPT)))]
-  processed[[f]] <- data.table(uf_file = uf_file, processing = max(a$processing))
 
   a[, admission := as.Date(DT_INTER, format = "%Y%m%d")]
   a[, birth := as.Date(NASC, format = "%Y%m%d")]
@@ -48,8 +57,8 @@ for (f in list.files("data/raw/sih", full.names = TRUE)) {
   a[, month := floor_date(admission, "month")]
   sih[[f]] <- a[, .(N_AIH, uf, month, diagnosis, lt3, lt6, processing, uf_file)]
 }
-sih <- rbindlist(sih)
-processed <- rbindlist(processed)[, .(last_processing = max(processing)), by = uf_file]
+sih <- rbind(old, rbindlist(sih))
+processed <- sih[, .(last_processing = max(processing)), by = uf_file]
 
 # the same AIH can be submitted in more than one processing month: keep the first
 setorder(sih, N_AIH, processing)

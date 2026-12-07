@@ -1,6 +1,6 @@
 # Maternal RSV vaccination and respiratory hospitalizations among infants in Brazil, 2022–2026
 
-R code for the nationwide interrupted time-series analysis comparing hospital admissions and severe outcomes among infants younger than 6 months in January–August 2026, after the introduction of maternal RSV vaccination in the Brazilian Unified Health System, with those expected from the 2022–2025 trend and seasonality.
+R code for the nationwide interrupted time-series analysis comparing hospital admissions and severe outcomes among infants younger than 6 months in January–September 2026, after the introduction of maternal RSV vaccination in the Brazilian Unified Health System, with those expected from the 2022–2025 trend and seasonality.
 
 ## Data
 

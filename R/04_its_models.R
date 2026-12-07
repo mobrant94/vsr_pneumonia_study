@@ -1,4 +1,4 @@
-# Interrupted time series: January-August 2026 vs. expected from the 2022-2025 trend and seasonality
+# Interrupted time series: January to the last month analyzed (end_date) of 2026 vs. expected from the 2022-2025 trend and seasonality
 # Negative binomial regression with log(infants) as offset and Newey-West 95% CI (12-month lag);
 # for SIH-SUS outcomes, infants without private health plan coverage
 # Primary model: piecewise linear (spline) trend with knots at January 2023 and January 2025
@@ -32,6 +32,7 @@ models <- list(
   no_trend       = list(f = y ~ factor(month_num) + post, start = "2022-01-01"))
 
 results <- list(); expected <- list(); diagnostics <- list()
+n_post <- month(end_date)   # months analyzed in 2026
 
 for (m in names(models)) for (age in c("lt6", "lt3", "3to5")) for (out in outcomes) {
   var <- if (grepl("_delay", m)) paste0(out, "_nc") else out
@@ -53,7 +54,7 @@ for (m in names(models)) for (age in c("lt6", "lt3", "3to5")) for (out in outcom
   b <- coef(fit)["post"]; se <- sqrt(V["post", "post"])
   rr <- exp(b); rr_lo <- exp(b - 1.96 * se); rr_hi <- exp(b + 1.96 * se)
 
-  # crude rate ratio: January-August 2026 vs. the same months of the reference years
+  # crude rate ratio: 2026 vs. the same months of the reference years
   pre <- d[post == 0 & month_num <= month(end_date)]; pos <- d[post == 1]
   crude <- (sum(pos$y) / sum(pos$infants)) / (sum(pre$y) / sum(pre$infants))
   crude_se <- sqrt(1 / sum(pos$y) + 1 / sum(pre$y))
@@ -63,8 +64,8 @@ for (m in names(models)) for (age in c("lt6", "lt3", "3to5")) for (out in outcom
   results[[length(results) + 1]] <- data.table(
     model = m, age_group = age, outcome = out, family = family,
     events_ref = sum(pre$y), events_2026 = obs,
-    # events from January to August per 1,000 infants (infant-months / 8 = mean number of infants)
-    rate_ref = 1000 * 8 * sum(pre$y) / sum(pre$infants), rate_2026 = 1000 * 8 * obs / sum(pos$infants),
+    # events from January to end_date per 1,000 infants (infant-months / number of months = mean number of infants)
+    rate_ref = 1000 * n_post * sum(pre$y) / sum(pre$infants), rate_2026 = 1000 * n_post * obs / sum(pos$infants),
     crude_rr = crude, crude_lo = exp(log(crude) - 1.96 * crude_se), crude_hi = exp(log(crude) + 1.96 * crude_se),
     rr = rr, rr_lo = rr_lo, rr_hi = rr_hi, p = 2 * pnorm(-abs(b / se)),
     expected = obs / rr, expected_lo = obs / rr_hi, expected_hi = obs / rr_lo,

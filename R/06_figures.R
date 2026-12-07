@@ -39,7 +39,7 @@ series_plot <- function(z) {
     theme(legend.position = "bottom", panel.grid.minor = element_blank(), strip.text = element_text(face = "bold", hjust = 0))
 }
 
-# relative difference between observed and expected events, January-August 2026
+# relative difference between observed and expected events, 2026
 forest_plot <- function(z) {
   ggplot(z, aes(pct_difference, label, colour = source)) +
     geom_vline(xintercept = 0, linetype = 2, colour = "grey45") +

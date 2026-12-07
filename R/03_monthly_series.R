@@ -26,6 +26,12 @@ for (n in c(3, 6)) {
 }
 stopifnot(!anyNA(pop))
 
+# SINASC and SIM must be complete up to the last month analyzed: births in the last 3 months vs. the same months of 2025
+chk <- births[month > end_date %m-% months(3) & month <= end_date, .(b = sum(births)), by = month]
+chk[, b_2025 := births[, .(b = sum(births)), by = month][.(chk$month %m-% months(12)), on = "month", b]]
+print(chk[, .(month, births = b, ratio_to_2025 = round(b / b_2025, 2))])
+if (any(chk$b / chk$b_2025 < 0.9)) warning("births in the last months look incomplete: update data/sinasc_births_uf_month.csv")
+
 # infants without private health plan coverage (denominator of SIH-SUS outcomes)
 # ANS coverage of infants <1 year by state (December of each year and September 2026), linearly interpolated by month
 ans <- fread("data/ans_coverage_lt1_uf.csv")

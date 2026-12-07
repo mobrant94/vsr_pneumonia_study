@@ -9,7 +9,7 @@ raw_dir <- "data/raw"   # folder with the INFLUD files (files already downloaded
 # files used in the study (one per year; the date in the name is the extraction date)
 files <- c(`2022` = "INFLUD22-23-03-2026.csv", `2023` = "INFLUD23-23-03-2026.csv",
            `2024` = "INFLUD24-23-03-2026.csv", `2025` = "INFLUD25-19-10-2026.csv",
-           `2026` = "INFLUD26-09-11-2026.csv")
+           `2026` = sivep_2026)
 url <- "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/SRAG"
 
 options(timeout = 7200)

@@ -1,4 +1,4 @@
-# Breastfeeding among infants hospitalized with SARI (SIVEP-Gripe field M_AMAMENTA), January to August of each year
+# Breastfeeding among infants hospitalized with SARI (SIVEP-Gripe field M_AMAMENTA), January to end_date of each year
 # Descriptive only: there is no population denominator by breastfeeding status
 # Outputs: output/tables/breastfeeding_completeness.csv and output/tables/breastfeeding_severity.csv
 
