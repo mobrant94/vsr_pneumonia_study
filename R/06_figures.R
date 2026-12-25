@@ -1,7 +1,7 @@
 # Figures: observed and expected monthly rates, and relative differences (forest plots)
 # Outputs: output/figures/*.png
 
-setwd("~/vsr_pneumonia_study")
+setwd("C:/Users/MARCOS.ANTUNES/OneDrive - PUCRS - BR/Documentações - Marcos/Área de Trabalho/PUCRS/Projetos e pastas existentes/Estudo_SRAG_SIH_SINASC/vsr_pneumonia_study")
 source("R/00_setup.R")
 library(ggplot2)
 
@@ -39,7 +39,7 @@ series_plot <- function(z) {
     theme(legend.position = "bottom", panel.grid.minor = element_blank(), strip.text = element_text(face = "bold", hjust = 0))
 }
 
-# relative difference between observed and expected events, January-August 2026
+# relative difference between observed and expected events, 2026
 forest_plot <- function(z) {
   ggplot(z, aes(pct_difference, label, colour = source)) +
     geom_vline(xintercept = 0, linetype = 2, colour = "grey45") +

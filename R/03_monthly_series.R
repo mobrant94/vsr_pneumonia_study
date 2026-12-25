@@ -1,7 +1,7 @@
 # Monthly series for Brazil: infant population (SINASC and SIM) and outcomes (SIH-RD and SIVEP-Gripe)
 # Output: data/brazil_monthly_series.csv
 
-setwd("~/vsr_pneumonia_study")
+setwd("C:/Users/MARCOS.ANTUNES/OneDrive - PUCRS - BR/Documentações - Marcos/Área de Trabalho/PUCRS/Projetos e pastas existentes/Estudo_SRAG_SIH_SINASC/vsr_pneumonia_study")
 source("R/00_setup.R")
 
 months <- seq(start_date, end_date, by = "month")
@@ -25,6 +25,12 @@ for (n in c(3, 6)) {
   pop[, paste0("lt", n) := x]
 }
 stopifnot(!anyNA(pop))
+
+# SINASC and SIM must be complete up to the last month analyzed: births in the last 3 months vs. the same months of 2025
+chk <- births[month > end_date %m-% months(3) & month <= end_date, .(b = sum(births)), by = month]
+chk[, b_2025 := births[, .(b = sum(births)), by = month][.(chk$month %m-% months(12)), on = "month", b]]
+print(chk[, .(month, births = b, ratio_to_2025 = round(b / b_2025, 2))])
+if (any(chk$b / chk$b_2025 < 0.9)) warning("births in the last months look incomplete: update data/sinasc_births_uf_month.csv")
 
 # infants without private health plan coverage (denominator of SIH-SUS outcomes)
 # ANS coverage of infants <1 year by state (December of each year and September 2026), linearly interpolated by month
