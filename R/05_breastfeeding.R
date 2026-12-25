@@ -1,8 +1,8 @@
-# Breastfeeding among infants hospitalized with SARI (SIVEP-Gripe field M_AMAMENTA), January to August of each year
+# Breastfeeding among infants hospitalized with SARI (SIVEP-Gripe field M_AMAMENTA), January to end_date of each year
 # Descriptive only: there is no population denominator by breastfeeding status
 # Outputs: output/tables/breastfeeding_completeness.csv and output/tables/breastfeeding_severity.csv
 
-setwd("~/vsr_pneumonia_study")
+setwd("C:/Users/MARCOS.ANTUNES/OneDrive - PUCRS - BR/Documentações - Marcos/Área de Trabalho/PUCRS/Projetos e pastas existentes/Estudo_SRAG_SIH_SINASC/vsr_pneumonia_study")
 source("R/00_setup.R")
 
 s <- readRDS("data/processed/sivep_cases.rds")
